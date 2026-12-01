@@ -1,0 +1,121 @@
+{
+  "primary_pdf": {
+    "path": "articulo_ztf_vit_rmf.pdf",
+    "sha256": "ea4234e8f771994f332c64785fe477fd4ee052e064c779cd3aecdf19b242dc3c",
+    "pages": 6
+  },
+  "source_files": {
+    "articulo_ztf_vit_rmf.tex": {
+      "bytes": 24152,
+      "sha256": "3d8c2e1ea0e515a09d881a9ae5545d66941f541ebd1d04d9b9490dedfdc16751"
+    },
+    "referencias_ztf_vit.bib": {
+      "bytes": 2067,
+      "sha256": "24d4c52e954babb1bd9d716ad5d0a2278119e0a8e563e8046fbe420493baed63"
+    },
+    "metricas_ztf_vit.tex": {
+      "bytes": 817,
+      "sha256": "b17c6bd113bc2f85ccde4fc0cc2594a9be817dc473d648819c548e8b54e39c4c"
+    },
+    "rmf-d.cls": {
+      "bytes": 27246,
+      "sha256": "1970e0d8dcfc902c3ae2e9f787ae62c05c7c9cfebd0baf225a25d7e536f8f983"
+    },
+    "rmfbib.sty": {
+      "bytes": 4774,
+      "sha256": "0c3a4f6e927823d360f943e48fe4a97ec64a0a2996b3d1244ea18c7a518eea19"
+    },
+    "verificar_articulo_ztf_vit.py": {
+      "bytes": 20464,
+      "sha256": "3009f5eeacb5354f231013ba9a0db3b2552c5fdbc68279a8dd2d83dd69b804f7"
+    },
+    "compilar_articulo_ztf_vit.ps1": {
+      "bytes": 970,
+      "sha256": "5370c99b6dccc9e2eea4347deaee4fd757e9a56c4c842e6905d79bd873453cbb"
+    },
+    "LEEME_RMF.md": {
+      "bytes": 7727,
+      "sha256": "cffd3ba1e22dcc6224753733d8e82ccc85c30fe342dc1cb2fb18fb2530fcdac8"
+    },
+    "INFORME_RMF.md": {
+      "bytes": 5748,
+      "sha256": "e84d774796eb66eeecdce39a868e0437c404a8a099665185e959cf3f031277a4"
+    },
+    "auditoria_articulo_ztf_vit.json": {
+      "bytes": 191675,
+      "sha256": "b6a5eb982be0db20e7c6ee54440dea2dff6ba8b93c1197d861487762929fd9d4"
+    },
+    "tools/fontconfig-ztf.conf": {
+      "bytes": 181,
+      "sha256": "02ceee0eb36c44693e0d2e2e8d3809804bd3a6605aae0616749884dbc093f534"
+    },
+    "tools/TemplateRMF_oficial.tex": {
+      "bytes": 9867,
+      "sha256": "de5ad4a6d609a911e3a7c98b517a70f393f7fb82edfa0d4805b299ed90dd6695"
+    },
+    "fig_ztf_01_arquitectura.pdf": {
+      "bytes": 14607,
+      "sha256": "2070e35f69b4fc825ed717b3203b8ed55dd9caa054d359e6e0cadeb5db03b877"
+    },
+    "fig_ztf_01_arquitectura.png": {
+      "bytes": 77329,
+      "sha256": "662b51631642fbc4326ee7d7518c2510e4704b87d995a21153b7e2b2ad935eea"
+    },
+    "fig_ztf_02_entrenamiento.pdf": {
+      "bytes": 14406,
+      "sha256": "cd0c414fec6b2469666d9d9aae833b2c2623f9780d358f051d782b5684a96571"
+    },
+    "fig_ztf_02_entrenamiento.png": {
+      "bytes": 116820,
+      "sha256": "2acbf4e9696ff916aeba1aa099efbe65a296cb6858c3bfca4242a3ce1a7534cc"
+    },
+    "fig_ztf_03_evaluacion.pdf": {
+      "bytes": 24039,
+      "sha256": "38d0b3055d11199d961712fea4046adf8a73d756a2b4e0cc974186b88ffb63c4"
+    },
+    "fig_ztf_03_evaluacion.png": {
+      "bytes": 107238,
+      "sha256": "9296e6b71eb5aec9c2c4f44d65e1df71fb3dd19060782c2c254c468ea8948991"
+    },
+    "fig_ztf_04_aciertos.pdf": {
+      "bytes": 128393,
+      "sha256": "dc8065aef7a15d9e203b064349a3d9d5caa1afb7ff6d048bb6a0a99d33733e71"
+    },
+    "fig_ztf_04_aciertos.png": {
+      "bytes": 218914,
+      "sha256": "629ca88cd14c36f65497f66a2a2f2c0b29c67cf213c734a18554f0f901e6a3fe"
+    },
+    "fig_ztf_05_fallos.pdf": {
+      "bytes": 72306,
+      "sha256": "1417c1141c1b5e3fcbb9a457d0a9fee22994eb856cbe8c1a7bb467986671c47e"
+    },
+    "fig_ztf_05_fallos.png": {
+      "bytes": 110294,
+      "sha256": "086a6d20e3c1fd078b4700257264105fe49f63ba58b69123d94297c7890325eb"
+    }
+  },
+  "other_generated_files": [
+    "articulo_ztf_vit_rmf.aux",
+    "articulo_ztf_vit_rmf.log",
+    "articulo_ztf_vit_rmf.out",
+    "inventario_entrega_ztf_vit.json",
+    "fuentes_articulo_ztf_vit_rmf.zip"
+  ],
+  "backup": "respaldo_manuscrito_20261116_pre_rmf",
+  "local_tool_directories": [
+    "tools/tectonic-0.17.0",
+    "tools/tectonic-cache",
+    "tools/pdf-python",
+    "tools/uv-cache",
+    "tools/fontconfig-cache"
+  ],
+  "rendered_pages": [
+    "tmp/pdfs/ztf_rmf/pagina-1.png",
+    "tmp/pdfs/ztf_rmf/pagina-2.png",
+    "tmp/pdfs/ztf_rmf/pagina-3.png",
+    "tmp/pdfs/ztf_rmf/pagina-4.png",
+    "tmp/pdfs/ztf_rmf/pagina-5.png",
+    "tmp/pdfs/ztf_rmf/pagina-6.png"
+  ],
+  "scope": "Ningún archivo del proyecto experimental original fue editado."
+}

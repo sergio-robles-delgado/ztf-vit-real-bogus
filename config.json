@@ -1,0 +1,6 @@
+{
+  "seed": 42,
+  "model": {"image_size": 63, "patch_size": 7, "channels": 3, "dim": 96, "depth": 4, "heads": 4, "mlp_ratio": 3, "dropout": 0.1},
+  "training": {"epochs": 30, "batch_size": 128, "lr": 0.0003, "weight_decay": 0.01, "warmup_epochs": 3, "patience": 7, "workers": 0, "amp": true, "augmentation": true, "pos_weight": true, "gradient_clip": 1.0},
+  "selection": {"checkpoint": "validation_average_precision", "threshold": "maximum_validation_F1"}
+}

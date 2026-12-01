@@ -1,0 +1,7 @@
+{
+  "status": "complete",
+  "epochs_completed": 30,
+  "best_validation_ap": 0.9987273850499434,
+  "test_evaluated": true,
+  "total_epoch_seconds": 139.29779830004554
+}

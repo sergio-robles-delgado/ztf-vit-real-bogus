@@ -1,0 +1,63 @@
+{
+  "python": "3.12.13",
+  "torch": "2.5.1+cu121",
+  "numpy": "2.5.4",
+  "device": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "parameters": 395713,
+  "pos_weight": 2.319232876712329,
+  "manifest_sha256": "2c6e59d6a2e4dceb5a405d3d28c24d1b41f60b06693a33c8b07e5c585e990448",
+  "source_sha256": {
+    "__init__.py": "fd331942808060e33186de7045836e2a08504eebbebd17453f83ae2b88c4c875",
+    "data.py": "08b2ec44d3fe63aba0d4091512745de3977f7c63ff40f8b25a034d5c3b96bfca",
+    "fits.py": "d62e7664c8ef58fc10740ff4938ecbbb22df2f542779eb1e53fe8c546c0d5a19",
+    "model.py": "53d335d0c17e4e406bf4108a8ec13c3b0aa27940b1ca3523baf8e6bf695b1445",
+    "prepare.py": "aa0aeca1ba7d6c38ca5e60be957b19536a1fd4e136694172db905edbb9518bb8",
+    "train.py": "b438e2b513b9f1d6cb87a785ef651f8531bc143d1527f86a8a6c77f043d1371a"
+  },
+  "determinism": "Semillas fijadas; kernels CUDA/AMP pueden no ser bit a bit deterministas.",
+  "preprocess": {
+    "version": 1,
+    "channels": [
+      "science",
+      "reference",
+      "difference"
+    ],
+    "shape": [
+      3,
+      63,
+      63
+    ],
+    "clip_sigma": 100.0,
+    "description": "mediana/MAD por canal; difference conserva cero; asinh(clip(z,-100,100))"
+  },
+  "config": {
+    "seed": 42,
+    "model": {
+      "image_size": 63,
+      "patch_size": 7,
+      "channels": 3,
+      "dim": 96,
+      "depth": 4,
+      "heads": 4,
+      "mlp_ratio": 3,
+      "dropout": 0.1
+    },
+    "training": {
+      "epochs": 30,
+      "batch_size": 128,
+      "lr": 0.0003,
+      "weight_decay": 0.01,
+      "warmup_epochs": 3,
+      "patience": 7,
+      "workers": 0,
+      "amp": true,
+      "augmentation": true,
+      "pos_weight": true,
+      "gradient_clip": 1.0
+    },
+    "selection": {
+      "checkpoint": "validation_average_precision",
+      "threshold": "maximum_validation_F1"
+    }
+  }
+}

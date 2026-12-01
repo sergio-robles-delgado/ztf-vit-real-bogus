@@ -1,0 +1,286 @@
+% Fuente principal. Compilar con Tectonic o XeLaTeX desde esta carpeta.
+% Adaptación del ejemplo público TemplateRMF.tex del Editorial Team RMF.
+% Clase rmf-d y estilo rmfbib conservados sin cambios; procedencia en LEEME_RMF.md.
+\documentclass{rmf-d}
+\usepackage{nopageno,rmfbib,multicol,times,epsf,amsmath,amssymb,cite}
+\usepackage[T1]{fontenc}
+\usepackage[english,spanish,es-nodecimaldot,es-tabla,es-nosectiondot]{babel}
+\usepackage{caption2}
+\usepackage{graphicx,float}
+\usepackage{color}
+\usepackage[hidelinks,unicode]{hyperref}
+\usepackage{microtype}
+\urlstyle{same}
+
+% Los campos editoriales se identifican como manuscrito, sin inventar volumen,
+% páginas de revista ni fechas de recepción/aceptación.
+\def\rmfcornisa{Astronomy and Astrophysics \hfill Manuscrito \hfill Noviembre 2026}
+\def\rmfcintilla{Manuscrito preparado con la plantilla de \textit{Revista Mexicana de Física}}
+\newcommand{\ssc}{\scriptscriptstyle}
+\clearpage\rmfcaptionstyle\pagestyle{myheadings}
+\raggedbottom
+\setcounter{page}{1}
+\input{metricas_ztf_vit.tex}
+\hypersetup{pdftitle={Clasificación de candidatos astronómicos con un transformador de visión compacto},
+ pdfauthor={Sergio Bernardo Robles Delgado},
+ pdfsubject={Clasificación real-bogus en ZTF-NEWg; experimento vit\_base\_seed42},
+ pdfkeywords={astronomía temporal, clasificación de imágenes, vision transformer, ZTF}}
+
+\begin{document}
+\markboth{S. B. Robles Delgado}{Clasificación visual de candidatos en ZTF}
+\title{Clasificación de candidatos astronómicos en Zwicky Transient Facility mediante un transformador de visión compacto\\[5pt]
+{\normalsize Classification of astronomical candidates in Zwicky Transient Facility with a compact vision transformer}}
+\author{Sergio Bernardo Robles Delgado}
+\address{Centro de Investigación en Matemáticas A.~C., Unidad Zacatecas.\\
+Calle Lasec y Andador Galileo Galilei, Manzana 3, Lote 7, Quantum,\\
+Ciudad del Conocimiento, C.P.~98160, Zacatecas, Zacatecas, México.\\
+\href{mailto:sergio.robles@cimat.mx}{sergio.robles@cimat.mx}}
+\maketitle
+
+\begin{resumen}
+\textbf{Resumen.}
+Se evalúa un transformador de visión compacto, entrenado desde cero, para separar candidatos reales y detecciones espurias en el conjunto astronómico ZTF-NEWg de banda $g$. Cada ejemplo reúne imágenes de ciencia, referencia y diferencia de $63\times63$ píxeles. Los 43\,000 tripletes se auditaron y dividieron por grupos relacionados antes del entrenamiento. La validación determinó la época del modelo y el umbral de decisión. En 6\,239 ejemplos de prueba, el modelo de 395\,713 parámetros obtuvo precisión promedio de \MetricViTAP\% y F1 de \MetricViTFone\%, con 16 falsos positivos y 30 falsos negativos. Una regla basada en el residual central alcanzó F1 de \MetricCentralFone\%. El resultado describe discriminación interna del conjunto; los sesgos de adquisición y la incertidumbre de las etiquetas limitan su extrapolación a un flujo de alertas.
+\end{resumen}
+
+\begin{abstract}
+\selectlanguage{english}
+\textbf{Abstract.}
+We evaluate a compact vision transformer trained from scratch to separate real candidates from bogus detections in the astronomical $g$-band dataset ZTF-NEWg. Each example combines science, reference and difference images of $63\times63$ pixels. The 43\,000 triplets were audited and split by related groups before training. Validation selected both the model epoch and the decision threshold. On 6\,239 test examples, the 395\,713-parameter model achieved average precision of \MetricViTAP\% and F1 of \MetricViTFone\%, with 16 false positives and 30 false negatives. A central-residual rule achieved F1 of \MetricCentralFone\%. These results describe internal discrimination in this dataset; acquisition biases and uncertain labels limit extrapolation to a general alert stream.
+\end{abstract}
+\descript{astronomía temporal; clasificación de imágenes; transformador de visión; detecciones espurias.}
+\keys{time-domain astronomy; image classification; vision transformer; bogus detections.}
+
+\begin{multicols}{2}
+\section{Introducción}
+\label{sec:intro}
+La observación repetida del cielo permite identificar fuentes cuyo brillo cambia entre visitas. El seguimiento requiere seleccionar candidatos entre numerosas detecciones producidas por la sustracción de imágenes. Los defectos de sustracción, el fondo y otros artefactos pueden generar residuales semejantes a una fuente variable. La clasificación \textit{real-bogus} busca ordenar esos candidatos para facilitar su revisión~\cite{liu2025}.
+
+Este trabajo estudia una entrada ya recortada y centrada: un triplete de ciencia, referencia y diferencia. El objetivo es medir la discriminación de un transformador de visión compacto (\textit{Vision Transformer}, ViT) entrenado desde cero. La atención entre parches ofrece una forma de combinar patrones espaciales de los tres canales~\cite{dosovitskiy2021}. El tamaño del modelo se adapta a recortes de $63\times63$ y al entrenamiento local disponible.
+
+Se presenta un experimento supervisado con particiones por grupos, selección exclusiva en validación y comparación con una regla visual sencilla. El antecedente de Liu \textit{et al.}~\cite{liu2025} utiliza aprendizaje activo y semisupervisado sobre otra arquitectura y otras particiones. Sus métricas publicadas no constituyen una comparación controlada con las de este experimento. La contribución aquí es la implementación y evaluación trazable de un ViT compacto sobre ZTF-NEWg.
+
+\section{Datos y preparación}
+\label{sec:datos}
+\subsection{Contenido y auditoría}
+Se emplearon los dos archivos FITS de ZTF-NEWg: 30\,000 ejemplos con etiqueta \textit{bogus} ($y=0$) y 13\,000 con etiqueta real ($y=1$). Cada registro contiene tres imágenes de $63\times63$ píxeles. Se conserva el orden \textit{science}, \textit{reference}, \textit{difference} descrito para el conjunto~\cite{liu2025}. Son canales científicos de una misma banda, con información espacial registrada.
+
+En el esquema FITS observado, \texttt{TDIM=(3,63,63)} corresponde a un arreglo NumPy $(63,63,3)$; el código mueve el último eje para obtener $(3,63,63)$. La interpretación de dimensiones sigue el estándar FITS~\cite{fits2018}. El encabezado no contiene nombres individuales de los canales ni un sistema de coordenadas del mundo (WCS) por recorte. Por ello, la semántica de los canales se apoya en la descripción del conjunto y en la inspección visual.
+
+La auditoría guardada abarca 512\,001\,000 valores de píxel. No registra valores no finitos, canales constantes ni tripletes exactamente duplicados. Los 13\,000 identificadores positivos son distintos; el texto común \texttt{no} de los negativos no se tomó como identidad de objeto. Se detectaron seis pares de coordenadas exactamente repetidas y 4\,733 pares separados por no más de $91''$. Coincidir en posición no implica que las imágenes sean duplicadas.
+
+\subsection{Particiones por grupos}
+Se construyeron componentes conexas uniendo registros que comparten campo, CCD y cuadrante a cualquier fecha, un identificador de objeto válido, un hash de imagen exacto o una separación angular $\leq91''$. La escala de $1.012''$ por píxel~\cite{liu2025} da una diagonal de aproximadamente $90.2''$ para el recorte; el radio adoptado es conservador respecto de esa extensión.
+
+Los 10\,625 grupos obtenidos se asignaron completos a entrenamiento, validación o prueba. El mayor grupo contiene 547 ejemplos. La selección de particiones usó tamaños, etiquetas y semilla 42, con una proporción objetivo de 70/15/15. La Tabla~\ref{tab:split} muestra los conteos finales. Ningún grupo cruza particiones.
+
+\begin{table}[H]
+\centering
+\caption{Particiones de ZTF-NEWg. La unidad de asignación es el grupo relacionado.}
+\label{tab:split}
+\small
+\begin{tabular}{lrrr}
+\hline
+Partición & Bogus & Real & Total\\
+\hline
+Entrenamiento & 21\,163 & 9\,125 & 30\,288\\
+Validación & 4\,539 & 1\,934 & 6\,473\\
+Prueba & 4\,298 & 1\,941 & 6\,239\\
+\hline
+\end{tabular}
+\end{table}
+
+El manifiesto conserva la fila de origen, etiqueta, coordenadas, grupo y partición, y se comprueba mediante SHA-256. El agrupamiento reduce asociaciones observables entre conjuntos. La ausencia de WCS impide comprobar todas las relaciones posibles entre referencias; además, permanecen los sesgos de adquisición entre clases.
+
+\subsection{Normalización y aumento}
+La transformación se calcula por ejemplo y canal, de modo que no requiere estimar estadísticas sobre validación o prueba. Para un canal $x_c$ se define
+\begin{equation}
+s_c=1.4826\,\operatorname{mediana}\left|x_c-\operatorname{mediana}(x_c)\right|.
+\label{eq:scale}
+\end{equation}
+Si $s_c\leq10^{-6}$, se usa la desviación estándar con mínimo $10^{-6}$. Ciencia y referencia se centran por su mediana. Para diferencia se fija el centro en cero, conservando el signo del residual. La transformación final es
+\begin{equation}
+\widetilde{x}_c=\operatorname{asinh}\left[
+\operatorname{clip}\left(\frac{x_c-m_c}{s_c},-100,100\right)\right],
+\label{eq:preprocess}
+\end{equation}
+donde $m_c$ es la mediana en los dos primeros canales y cero en el tercero. Esta compresión de intensidades es una decisión del proyecto.
+
+La caché almacena los valores en \texttt{float16}; la inferencia reproduce esa cuantización. Durante el entrenamiento se aplican reflexiones horizontal y vertical, cada una con probabilidad 0.5 por ejemplo y compartida por los tres canales. Se mantiene así su registro espacial. La conveniencia de las reflexiones para artefactos orientados del detector requiere una ablación.
+
+\section{Modelo y entrenamiento}
+\label{sec:modelo}
+\subsection{Transformador de visión compacto}
+La Fig.~\ref{fig:arch} resume la arquitectura. Los 81 parches no superpuestos de $7\times7\times3$ cubren el recorte completo. Una proyección lineal a dimensión 96 se implementa con \texttt{Conv2d}, usando tamaño de kernel y paso iguales a siete. A los parches se añaden un token de clasificación CLS y posiciones aprendidas: la secuencia tiene $82\times96$ componentes.
+\end{multicols}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_ztf_01_arquitectura.pdf}
+\caption{Arquitectura implementada, reconstruida a partir de \texttt{config.json} y \texttt{ztf/model.py}. LN representa normalización por capa. Las dimensiones omiten el tamaño del lote.}
+\label{fig:arch}
+\end{figure}
+
+\begin{multicols}{2}
+Cuatro bloques con normalización previa combinan atención de cuatro cabezas, conexiones residuales y un perceptrón $96\rightarrow288\rightarrow96$ con activación GELU. La atención en cada cabeza calcula
+\begin{equation}
+\operatorname{Att}(Q,K,V)=
+\operatorname{softmax}\left(\frac{QK^{\mathsf T}}{\sqrt{24}}\right)V.
+\label{eq:attention}
+\end{equation}
+El token CLS pasa por una normalización final y una capa lineal que produce un logit. El modelo tiene 395\,713 parámetros y \textit{dropout} de 0.1. Se entrenó sin pesos preentrenados. Los tamaños de parche y de representación son adaptaciones del principio ViT~\cite{dosovitskiy2021}, elegidas para este experimento.
+
+\subsection{Optimización y selección}
+Se utilizó entropía cruzada binaria ponderada, calculada con logits para mantener la estabilidad numérica. El peso positivo $w=21\,163/9\,125=2.3192$ procede exclusivamente del entrenamiento. Para un lote de $B$ ejemplos,
+\begin{align}
+\mathcal L=-\frac{1}{B}\sum_{i=1}^{B}\big[
+&w\,y_i\log\sigma(z_i)\nonumber\\
+&+(1-y_i)\log(1-\sigma(z_i))\big],
+\label{eq:loss}
+\end{align}
+donde $z_i$ es el logit y $\sigma$ la función sigmoide. La puntuación $\sigma(z_i)$ no está calibrada como probabilidad astronómica.
+
+AdamW~\cite{loshchilov2019} empleó tasa inicial $3\times10^{-4}$, decaimiento de pesos 0.01 y lotes de 128 ejemplos. Se programaron tres épocas de calentamiento, descenso coseno y límite de norma del gradiente de 1.0. La tasa objetivo final fue 5\% de la inicial. Se fijaron 30 épocas máximas y una paciencia de siete sin mejora de precisión promedio de validación mayor de $10^{-5}$.
+
+La ejecución terminó las 30 épocas. El checkpoint se eligió por la mayor precisión promedio de validación, correspondiente a la época 23. Después, el umbral $\tau=\MetricThreshold$ maximizó F1 en validación y quedó congelado para prueba. Las particiones de prueba no decidieron el checkpoint, el umbral ni los hiperparámetros.
+
+El entorno registrado fue Python 3.12.13, PyTorch 2.5.1 con CUDA 12.1 y una NVIDIA GeForce RTX 4050 Laptop GPU de 6~GB. El historial acumula 139.3~s en las etapas medidas de entrenamiento y validación. Ese tiempo excluye la preparación, la auditoría y la generación de figuras; no representa el costo de todo el proyecto.
+
+\subsection{Medidas y referencia central}
+Se informa precisión promedio (\textit{Average Precision}, AP), \textit{precision}, \textit{recall}, F1, exactitud (\textit{accuracy}), coeficiente de correlación de Matthews (MCC) y área bajo la curva ROC. AP se calculó con la suma
+\begin{equation}
+\operatorname{AP}=\sum_n (R_n-R_{n-1})P_n,
+\label{eq:ap}
+\end{equation}
+implementada por \texttt{average\_precision\_score}~\cite{sklearnAP}. Esta definición pondera la precisión por incrementos de recall y no usa integración trapezoidal.
+
+Como referencia se empleó la media firmada del canal de diferencia normalizado en una apertura central de $7\times7$. Su umbral, 0.455046, también se seleccionó en validación. Esta regla permite medir cuánto se gana frente a una señal central simple. La comparación no aísla el efecto de la atención ni sustituye una comparación entre arquitecturas entrenadas bajo el mismo protocolo.
+
+Los intervalos percentiles de AP y F1 usan 300 remuestras bootstrap de grupos de prueba con semilla 42. Cada remuestra mantiene juntos los miembros de un grupo. El modelo y el umbral permanecen fijos, por lo que los intervalos describen incertidumbre de muestreo condicionada a esta ejecución.
+
+\section{Resultados}
+\label{sec:resultados}
+\subsection{Entrenamiento y desempeño de prueba}
+La Fig.~\ref{fig:training} muestra las 30 épocas completas, incluida la AP inicial de entrenamiento de 0.8857. La pérdida de entrenamiento continúa descendiendo mientras la de validación se separa al final. El máximo de AP de validación, 0.998727, se alcanza en la época seleccionada. Estas curvas permiten identificar el ajuste creciente al entrenamiento aun con AP de validación alta.
+\end{multicols}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_ztf_02_entrenamiento.pdf}
+\caption{Historial real de entrenamiento y validación. (a) Pérdida BCE ponderada; (b) precisión promedio. La línea vertical marca la época 23, elegida por AP de validación. El eje de AP incluye el valor de la primera época; ambos paneles muestran las 30 épocas.}
+\label{fig:training}
+\end{figure}
+
+\begin{multicols}{2}
+La Tabla~\ref{tab:metrics} resume la prueba de 6\,239 ejemplos. La prevalencia positiva es 31.11\%; predecir siempre \textit{bogus} daría 68.89\% de exactitud. El ViT alcanza F1 de \MetricViTFone\%, frente a \MetricCentralFone\% de la regla central, una diferencia de 11.73 puntos porcentuales en esta partición.
+
+\begin{table}[H]
+\centering
+\caption{Desempeño en prueba con umbrales fijados en validación. AP, precision, recall, F1 y exactitud se expresan en porcentaje; MCC y ROC-AUC, en escala unitaria.}
+\label{tab:metrics}
+\small
+\begin{tabular}{lrr}
+\hline
+Métrica & ViT & Residual central\\
+\hline
+AP & \MetricViTAP & \MetricCentralAP\\
+Precision & \MetricViTPrecision & \MetricCentralPrecision\\
+Recall & \MetricViTRecall & \MetricCentralRecall\\
+F1 & \MetricViTFone & \MetricCentralFone\\
+Exactitud & \MetricViTAccuracy & \MetricCentralAccuracy\\
+MCC & \MetricViTMCC & \MetricCentralMCC\\
+ROC-AUC & \MetricViTAUC & \MetricCentralAUC\\
+\hline
+\end{tabular}
+\end{table}
+
+La matriz de la Fig.~\ref{fig:metrics} contiene 4\,282 verdaderos negativos, 16 falsos positivos, 30 falsos negativos y 1\,911 verdaderos positivos. El punto de operación corresponde al umbral de validación, situado por encima de 0.5. La curva precision--recall compara el ordenamiento completo de candidatos, sin elegir un nuevo umbral en prueba.
+
+El intervalo percentil del 95\% es AP $=[\MetricAPLower,\MetricAPUpper]$ y F1 $=[\MetricFoneLower,\MetricFoneUpper]$, en escala unitaria. El agrupamiento del bootstrap incorpora las dependencias descritas en el manifiesto. Estos intervalos no cuantifican variación entre semillas, incertidumbre de las etiquetas ni cambios de dominio.
+\end{multicols}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_ztf_03_evaluacion.pdf}
+\caption{Evaluación sobre las predicciones congeladas. (a) Matriz de confusión del ViT; filas: etiqueta del conjunto, columnas: predicción. (b) Curvas precision--recall del ViT y del residual central; la línea punteada indica la prevalencia positiva. El punto azul marca el umbral ViT seleccionado en validación.}
+\label{fig:metrics}
+\end{figure}
+
+\begin{multicols}{2}
+\subsection{Aciertos y errores}
+La Fig.~\ref{fig:correct} muestra cuatro aciertos de prueba: dos de cada clase, muestreados con semilla 42 entre las predicciones correctas. El criterio reproduce la selección guardada. Las tres imágenes por candidato permiten comparar la observación reciente, la referencia y el residual, conservando su alineación espacial.
+
+Se muestran entradas preprocesadas de la caché original. Para visualizar cada canal se usa un rango simétrico definido por el percentil 99.5 de su intensidad absoluta. Ciencia y referencia se representan en escala de grises; diferencia usa rojo para valores positivos y azul para negativos. Ese ajuste de visualización no altera las entradas del modelo ni vuelve comparables las amplitudes entre paneles.
+\end{multicols}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_ztf_04_aciertos.pdf}
+\caption{Cuatro aciertos de prueba, dos por clase, seleccionados aleatoriamente con semilla 42. Cada triplete conserva science, reference y difference. $y$: etiqueta del conjunto; pred: clasificación; $s$: puntuación sigmoide, redondeada a cuatro decimales. Los paneles muestran los datos preprocesados reales, sin interpolación de píxeles.}
+\label{fig:correct}
+\end{figure}
+
+\begin{multicols}{2}
+La Fig.~\ref{fig:failures} presenta el falso positivo y el falso negativo de mayor confianza por tipo, IDs 18434 y 36215. Son ejemplos seleccionados para examinar errores y no se utilizaron para reajustar el clasificador. En el falso positivo se observa un residual central positivo compacto. La semejanza morfológica con un transitorio y una posible etiqueta negativa ruidosa son hipótesis compatibles con su aspecto. En el falso negativo aparece un residual complejo, con componente negativa central y señal positiva próxima.
+
+Las imágenes no permiten decidir por sí solas la causa física del error. Harían falta observaciones adicionales o revisión astronómica independiente. De igual modo, los cuatro aciertos no estiman la sensibilidad o la precisión: esas medidas se calculan sobre la prueba completa. Una puntuación cercana a uno expresa la salida del modelo bajo su entrenamiento y no la certeza de que el candidato sea una supernova.
+
+\section{Discusión y limitaciones}
+\label{sec:discusion}
+El desempeño interno debe interpretarse junto con la construcción de las clases. Los negativos del conjunto proceden de los campos 774--780 del 2 de enero de 2021; los positivos abarcan otras regiones y épocas~\cite{liu2025}. La relación entre etiqueta y procedencia puede dejar huellas en las imágenes, incluso cuando el clasificador no recibe metadatos. Separar tiles y vecinos reduce fugas identificables, pero no equilibra las condiciones de adquisición.
+
+La etiqueta real está restringida a supernovas de Transient Name Server, y los negativos pueden incluir fuentes reales~\cite{liu2025}. Por tanto, este problema interno no representa toda la diversidad de variabilidad del cielo. La AP y el F1 altos no bastan para anticipar el rendimiento en alertas prospectivas, otras bandas o telescopios.
+\end{multicols}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_ztf_05_fallos.pdf}
+\caption{Falso positivo (izquierda, ID 18434) y falso negativo (derecha, ID 36215) de mayor confianza por tipo. Las etiquetas son las del conjunto. Se usa el mismo criterio de visualización de la Fig.~\ref{fig:correct}. El redondeo puede mostrar $s=1.0000$ o $s=0.0000$ sin que la puntuación original sea exactamente uno o cero.}
+\label{fig:failures}
+\end{figure}
+
+\begin{multicols}{2}
+La mejora sobre la regla central respalda que el ViT encuentra información útil más allá de ese estadístico sencillo. Sin una red convolucional entrenada con idénticas particiones, presupuesto y criterio de selección, el experimento no permite atribuir la mejora a una superioridad arquitectónica de ViT. También faltan ablaciones de canales, reflexiones y normalización para determinar su contribución.
+
+La implementación conserva un lector FITS específico del esquema observado. El proyecto documenta comprobaciones de ejes contra bytes \textit{big-endian}, preprocesamiento, agrupamiento y consistencia de la caché; el contraste completo con Astropy sigue pendiente. La reproducibilidad entre equipos también está limitada por las operaciones CUDA y la precisión mixta, aunque se fijaron las semillas.
+
+La demostración de inferencia admite un registro FITS o un triplete NumPy crudo, reproduce el preprocesamiento y devuelve etiqueta, puntuación y umbral. Su utilidad se limita a clasificar candidatos previamente recortados. Extenderla a imágenes de campo completo exigiría generar y localizar candidatos, además de validar sus etiquetas y el protocolo de seguimiento.
+
+\section{Conclusiones}
+\label{sec:conclusion}
+El ViT compacto de 395\,713 parámetros obtuvo AP de \MetricViTAP\% y F1 de \MetricViTFone\% en una prueba interna de 6\,239 ejemplos separados por grupos. Con el umbral congelado de validación produjo 16 falsos positivos y 30 falsos negativos, y superó a la regla del residual central. El experimento ofrece una referencia supervisada trazable para ZTF-NEWg.
+
+La siguiente evaluación debe repetir el entrenamiento con otras semillas y estudiar ablaciones definidas previamente. Para medir utilidad astronómica harán falta calibración de puntuaciones, revisión experta de etiquetas y datos externos con condiciones de adquisición comparables entre clases. Estas pruebas permitirán distinguir la discriminación morfológica del posible efecto de la procedencia.
+\end{multicols}
+
+\medline
+\begin{multicols}{2}
+\section*{Referencias}
+\begin{thebibliography}{99}
+\interlinepenalty=10000
+\bibitem{liu2025}
+Y. Liu \textit{et al.}, Classification of real and bogus transients using active learning and semi-supervised learning,
+Astron. Astrophys. \textbf{693} (2025) A105,
+\href{https://doi.org/10.1051/0004-6361/202348581}{doi:10.1051/0004-6361/202348581}.
+Datos y código: \url{https://github.com/cherry0116/RB-C1000}.
+
+\bibitem{dosovitskiy2021}
+A. Dosovitskiy \textit{et al.}, An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale,
+en \textit{International Conference on Learning Representations} (2021),
+\href{https://doi.org/10.48550/arXiv.2010.11929}{doi:10.48550/arXiv.2010.11929}.
+
+\bibitem{fits2018}
+IAU FITS Working Group, \textit{Definition of the Flexible Image Transport System (FITS)}, versión 4.0,
+edición de lenguaje de 2018, Sec.~7.3,
+\url{https://fits.gsfc.nasa.gov/standard40/fits_standard40aa-le.pdf}.
+
+\bibitem{loshchilov2019}
+I. Loshchilov y F. Hutter, Decoupled Weight Decay Regularization,
+en \textit{International Conference on Learning Representations} (2019),
+\href{https://doi.org/10.48550/arXiv.1711.05101}{doi:10.48550/arXiv.1711.05101}.
+
+\bibitem{sklearnAP}
+Scikit-learn developers, \href{https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html}{\textit{average\_precision\_score}}, documentación oficial
+(consulta: 16 de noviembre de 2026).
+\end{thebibliography}
+\end{multicols}
+\end{document}

@@ -1,0 +1,137 @@
+{
+  "seed": 42,
+  "total": 43000,
+  "sources": [
+    {
+      "path": "zg-20261116T175039Z-1-001/zg/new_bogus_zg.fits",
+      "bytes": 1431907200,
+      "rows": 30000,
+      "label": 0,
+      "nonfinite_pixels": 0,
+      "nonfinite_records": 0,
+      "constant_channels": 0,
+      "fully_invalid_channels": 0,
+      "negative_pixels": [
+        55253093,
+        45422217,
+        58983975
+      ],
+      "numpy_shape": [
+        30000,
+        63,
+        63,
+        3
+      ],
+      "header": {
+        "XTENSION": "BINTABLE",
+        "BITPIX": 8,
+        "NAXIS": 2,
+        "NAXIS1": 47730,
+        "NAXIS2": 30000,
+        "PCOUNT": 0,
+        "GCOUNT": 1,
+        "TFIELDS": 6,
+        "TTYPE1": "star_name",
+        "TFORM1": "2A",
+        "TTYPE2": "star_stamp",
+        "TFORM2": "11907E",
+        "TDIM2": "(3,63,63)",
+        "TTYPE3": "fid_gr",
+        "TFORM3": "2A",
+        "TTYPE4": "ra",
+        "TFORM4": "D",
+        "TTYPE5": "dec",
+        "TFORM5": "D",
+        "TTYPE6": "information",
+        "TFORM6": "82A"
+      }
+    },
+    {
+      "path": "zg-20261116T175039Z-1-001/zg/new_real_zg.fits",
+      "bytes": 621095040,
+      "rows": 13000,
+      "label": 1,
+      "nonfinite_pixels": 0,
+      "nonfinite_records": 0,
+      "constant_channels": 0,
+      "fully_invalid_channels": 0,
+      "negative_pixels": [
+        23498653,
+        21466751,
+        25341402
+      ],
+      "numpy_shape": [
+        13000,
+        63,
+        63,
+        3
+      ],
+      "header": {
+        "XTENSION": "BINTABLE",
+        "BITPIX": 8,
+        "NAXIS": 2,
+        "NAXIS1": 47776,
+        "NAXIS2": 13000,
+        "PCOUNT": 0,
+        "GCOUNT": 1,
+        "TFIELDS": 6,
+        "TTYPE1": "star_name",
+        "TFORM1": "12A",
+        "TTYPE2": "star_stamp",
+        "TFORM2": "11907E",
+        "TDIM2": "(3,63,63)",
+        "TTYPE3": "fid_gr",
+        "TFORM3": "2A",
+        "TTYPE4": "ra",
+        "TFORM4": "19A",
+        "TTYPE5": "dec",
+        "TFORM5": "23A",
+        "TTYPE6": "information",
+        "TFORM6": "92A"
+      }
+    }
+  ],
+  "preprocess": {
+    "version": 1,
+    "channels": [
+      "science",
+      "reference",
+      "difference"
+    ],
+    "shape": [
+      3,
+      63,
+      63
+    ],
+    "clip_sigma": 100.0,
+    "description": "mediana/MAD por canal; difference conserva cero; asinh(clip(z,-100,100))"
+  },
+  "split_counts": {
+    "test": {
+      "0": 4298,
+      "1": 1941
+    },
+    "train": {
+      "0": 21163,
+      "1": 9125
+    },
+    "val": {
+      "0": 4539,
+      "1": 1934
+    }
+  },
+  "groups": 10625,
+  "largest_group": 547,
+  "nearby_pairs_within_91_arcsec": 4733,
+  "exact_coordinate_repeated_rows": 12,
+  "exact_image_duplicate_rows": 0,
+  "grouping": "Componentes conexas de mismo field+CCD+quadrant (todas las épocas), objeto, hash o separación <=91 arcsec. Sin metadatos como entrada.",
+  "channel_order_evidence": "TDIM=(3,63,63) => HWC; artículo 2412.02409v2 §4.1 declara science/reference/difference. Semántica compatible con visualización; no hay WCS ni etiqueta individual de canal en FITS.",
+  "limitations": [
+    "No garantiza independencia de referencias que se extiendan fuera del tile ni asociaciones no descritas por los metadatos.",
+    "Sesgo entre clases por campos/fechas de adquisición; no equivale al flujo completo de alertas.",
+    "Positivos restringidos a SNe de TNS; negativos con posible ruido de etiquetas.",
+    "Astropy no disponible en esta sesión; lector estricto contrastado con estándar FITS y bytes."
+  ],
+  "manifest_sha256": "2c6e59d6a2e4dceb5a405d3d28c24d1b41f60b06693a33c8b07e5c585e990448"
+}

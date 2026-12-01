@@ -1,0 +1,9 @@
+{
+  "score": 0.9998859167098999,
+  "threshold": 0.9078037738800049,
+  "prediction": 1,
+  "label": "candidato real del conjunto",
+  "input": "zg-20261116T175039Z-1-001\\zg\\new_real_zg.fits",
+  "row": 0,
+  "scope": "Puntuación visual no calibrada; no confirma una supernova."
+}

@@ -1,0 +1,7 @@
+{
+  "threshold": 0.9078037738800049,
+  "criterion": "max F1 exclusively on validation",
+  "validation_f1": 0.9901196047841914,
+  "checkpoint_epoch": 23,
+  "checkpoint_validation_ap": 0.9987273850499434
+}

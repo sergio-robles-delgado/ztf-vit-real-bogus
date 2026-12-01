@@ -1,0 +1,33 @@
+# Raw datasets and generated float16 cache (~3 GB)
+zg-20261116T175039Z-1-001/
+datos_preparados/
+*.fits
+
+# Scratch, temporary files, and duplicate archives/backups
+tmp/
+.chart-data-*/
+*.zip
+articulo_RMF/respaldo_*/
+documentacion/presentacion_final/
+documentacion/defensa_ztf_vit_v2.pptx
+documentacion/articulo.pdf
+articulo y presentacion/finalpresen_revisada.pptx
+articulo y presentacion/presentacion_ztf_vit*.pptx
+
+# Exclude secondary checkpoints while keeping best.pt (4.61 MB)
+experimentos/*/last.pt
+experimentos/**/*.ckpt
+
+# Python / Jupyter / environments / OS / secrets
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.ipynb_checkpoints/
+.env
+.env.*
+*.key
+*.pem
+.DS_Store
+Thumbs.db

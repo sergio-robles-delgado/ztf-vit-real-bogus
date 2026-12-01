@@ -1,0 +1,5 @@
+{
+  "definition": "mean normalized signed difference in central 7x7 aperture",
+  "threshold": 0.45504558086395264,
+  "validation_f1": 0.8502043760519356
+}

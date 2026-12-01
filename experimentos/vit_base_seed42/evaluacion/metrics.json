@@ -1,0 +1,73 @@
+{
+  "experiment": "vit_base_seed42",
+  "selection": {
+    "threshold": 0.9078037738800049,
+    "criterion": "max F1 exclusively on validation",
+    "validation_f1": 0.9901196047841914,
+    "checkpoint_epoch": 23,
+    "checkpoint_validation_ap": 0.9987273850499434
+  },
+  "test_n": 6239,
+  "test_loss": 0.06234799003537394,
+  "average_precision": 0.9972541249807183,
+  "accuracy": 0.9926270235614681,
+  "precision": 0.9916969382459782,
+  "recall": 0.9845440494590417,
+  "f1": 0.9881075491209927,
+  "mcc": 0.9827785461237893,
+  "roc_auc": 0.9982165242738975,
+  "confusion_matrix": [
+    [
+      4282,
+      16
+    ],
+    [
+      30,
+      1911
+    ]
+  ],
+  "uncertainty": {
+    "method": "percentile bootstrap by connected group, model and threshold fixed",
+    "repeats": 300,
+    "seed": 42,
+    "average_precision_95ci": [
+      0.9953220896546845,
+      0.9987144843350092
+    ],
+    "f1_95ci": [
+      0.9840062358014569,
+      0.9912041826396317
+    ]
+  },
+  "baselines": {
+    "always_bogus_accuracy": 0.6888924507132553,
+    "random_ranking_AP_reference": 0.3111075460910797,
+    "central_residual": {
+      "selection": {
+        "definition": "mean normalized signed difference in central 7x7 aperture",
+        "threshold": 0.45504558086395264,
+        "validation_f1": 0.8502043760519356
+      },
+      "average_precision": 0.8913267208970909,
+      "accuracy": 0.9156916172463536,
+      "precision": 0.8323156411460779,
+      "recall": 0.9129314786192684,
+      "f1": 0.8707616707616708,
+      "mcc": 0.8103023188632626,
+      "roc_auc": 0.9591417620167197,
+      "confusion_matrix": [
+        [
+          3941,
+          357
+        ],
+        [
+          169,
+          1772
+        ]
+      ]
+    }
+  },
+  "metric_definition": "AP = sum_n (R_n-R_(n-1))*P_n (sklearn average_precision_score); no interpolación trapezoidal.",
+  "score_caveat": "sigmoid del logit entrenado con BCE ponderada; puntuación no calibrada como probabilidad astronómica.",
+  "scope": "Clasificación interna ZTF-NEWg por grupos; no valida otras bandas, telescopios ni flujo de alertas."
+}

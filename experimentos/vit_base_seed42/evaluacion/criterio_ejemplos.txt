@@ -1,0 +1,3 @@
+Aciertos: dos por clase, muestreo aleatorio fijo sin elegir los más fáciles.
+Fallos: el FP y FN de mayor confianza, cuando existen. Los ejemplos no se usan para reajustar.
+La etiqueta es la del dataset; no es una confirmación astronómica independiente.
